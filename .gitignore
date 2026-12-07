@@ -1,0 +1,9 @@
+# Secrets (never upload)
+.env
+.env.*
+
+# Local-only files
+.claude/
+*.mp4
+SETUP.txt
+Tour Scorecard DEMO.html
