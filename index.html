@@ -21,7 +21,9 @@ header .grp{margin-left:auto;font-size:13px;color:var(--mu)}
 h2{font-size:16px;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}h3{font-size:14px;margin:12px 0 6px;font-weight:600}
 .card{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
 input,select,textarea,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);width:100%;margin:3px 0}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lnh);box-shadow:0 0 0 3px var(--soft)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac2);outline-offset:1px;border-color:var(--lnh)}
+button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+button:disabled{opacity:.6;cursor:default;transform:none}
 textarea{min-height:64px;resize:vertical}
 button{background:var(--ac);color:var(--on);border:0;cursor:pointer;font-weight:500;border-radius:999px;transition:all .3s}
 button:hover{opacity:.9;transform:scale(1.02)}button:active{transform:scale(.98)}
@@ -37,7 +39,9 @@ button.link{background:none;color:var(--bad);width:auto;padding:4px 6px;font-wei
 .ok{color:var(--ok);font-weight:600}.warn{color:var(--bad);font-weight:600}
 .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
 .pr{display:grid;grid-template-columns:72px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
-.seg{display:flex;gap:6px}.seg label{flex:1}.seg input{display:none}
+.seg{display:flex;gap:6px}.seg label{flex:1;position:relative}
+.seg input{position:absolute;left:50%;bottom:0;width:1px;height:1px;padding:0;margin:0;opacity:0;pointer-events:none}
+.seg input:focus-visible+span{outline:2px solid var(--ac2);outline-offset:2px}
 .seg span{display:block;text-align:center;padding:9px 0;border:1px solid var(--ln);border-radius:999px;font-weight:500;cursor:pointer;transition:all .2s}
 .seg input:checked+span{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .crit{padding:9px 0;border-bottom:1px solid var(--ln)}.crit:last-child{border:0}
@@ -92,7 +96,7 @@ const FX = (() => {
   mq.addEventListener?.('change', e => { if (!saved) setTheme(e.matches ? 'dark' : 'light'); });
   function toggleTheme(){ const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     saved = t; try { localStorage.setItem('ts-theme', t); } catch {} setTheme(t); render(); }
-  const themeBtn = () => `<button class="themebtn" title="Switch light/dark" onclick="FX.toggleTheme()">${document.documentElement.getAttribute('data-theme') === 'dark' ? '☀' : '☾'}</button>`;
+  const themeBtn = () => `<button class="themebtn" title="Switch light/dark" aria-label="Switch light/dark mode" onclick="FX.toggleTheme()"><span aria-hidden="true">${document.documentElement.getAttribute('data-theme') === 'dark' ? '☀' : '☾'}</span></button>`;
   const rgb = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   // background canvas (mouse trail dots + click ripple rings), behind every screen
@@ -222,7 +226,7 @@ function ranking(){
 // ---------- views ----------
 function shell(inner, tabs){
   const t = [['apts','Apartments'],['rank','Ranking'],['prio','My priorities'],['group','Group']];
-  return `<header><b>Tour Scorecard</b>${S.g ? `<span class="grp">${esc(S.g.name)}</span>` : '<span class="grp"></span>'}${FX.themeBtn()}</header>${S.msg ? `<div class="msg">${esc(S.msg)}</div>` : ''}${inner}` +
+  return `<header><b>Tour Scorecard</b>${S.g ? `<span class="grp">${esc(S.g.name)}</span>` : '<span class="grp"></span>'}${FX.themeBtn()}</header>${S.msg ? `<div class="msg" role="alert">${esc(S.msg)}</div>` : ''}${inner}` +
     (tabs ? `<nav>${t.map(x => `<button class="${S.tab === x[0] && !S.scoring ? 'on' : ''}" onclick="S.scoring=null;S.tab='${x[0]}';render();scrollTo(0,0)">${x[1]}</button>`).join('')}</nav>` : '');
 }
 function authV(){ return `<section id="heroSec"><div class="topbar"><b>Tour Scorecard</b>${FX.themeBtn()}</div>
@@ -235,16 +239,16 @@ function authV(){ return `<section id="heroSec"><div class="topbar"><b>Tour Scor
     <div>Each person privately sets what matters to them, like rent, noise, or light.</div>
     <div>Score every tour on your phone. Scores stay hidden until you submit yours.</div>
     <div>See the ranking: best for the group, or the pick where no one loses out.</div></div></div>
-  ${S.msg ? `<div class="msg">${esc(S.msg)}</div>` : ''}
+  ${S.msg ? `<div class="msg" role="alert">${esc(S.msg)}</div>` : ''}
   <div class="card" id="auth"><h2>Sign in or create an account</h2><form onsubmit="auth(event,'in')">
-  <input id="em" type="email" placeholder="Email" required autocomplete="email">
-  <input id="pw" type="password" placeholder="Password (6+ characters)" required minlength="6">
+  <input id="em" name="email" type="email" placeholder="Email" aria-label="Email" required autocomplete="email" spellcheck="false">
+  <input id="pw" name="password" type="password" placeholder="Password (6+ characters)" aria-label="Password" required minlength="6" autocomplete="current-password">
   <button>Sign in</button><button type="button" class="sec" onclick="auth(null,'up')">Create account</button></form></div></div>`; }
 function goAuth(){ $('auth').scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => $('em').focus({preventScroll:true}), 500); }
 function setupV(){ return shell(`<div class="card"><h2>Start a group</h2><form onsubmit="createG(event)">
-  <input name="g" placeholder="Group name (e.g. Fall 2027 apartment)" required><input name="d" placeholder="Your first name" required><button>Create group</button></form></div>
+  <input name="g" placeholder="Group name (e.g. Fall 2027 apartment)" aria-label="Group name" required autocomplete="off"><input name="d" placeholder="Your first name" aria-label="Your first name" required autocomplete="given-name"><button>Create group</button></form></div>
   <div class="card"><h2>Join your roommates</h2><form onsubmit="joinG(event)">
-  <input name="c" placeholder="6-character invite code" required><input name="d" placeholder="Your first name" required><button>Join group</button></form></div>
+  <input name="c" placeholder="6-character invite code" aria-label="Invite code" required autocomplete="off" spellcheck="false" autocapitalize="none"><input name="d" placeholder="Your first name" aria-label="Your first name" required autocomplete="given-name"><button>Join group</button></form></div>
   <button class="sec" onclick="sb.auth.signOut()">Sign out</button>`); }
 
 function decisionCard(){
@@ -261,18 +265,18 @@ function aptsV(){
   const order = {chosen:0, finalist:1, 'to tour':2, rejected:3};
   const list = [...S.apts].sort((a,b) => order[a.status] - order[b.status] || String(a.tour_date || '9').localeCompare(String(b.tour_date || '9')));
   return shell(decisionCard() + `<div class="card"><details ${S.apts.length ? '' : 'open'}><summary>+ Add an apartment to tour</summary>
-    <form onsubmit="addApt(event)" style="margin-top:8px"><input name="n" placeholder="Name (e.g. Maple Court #204)" required>
-    <input name="ad" placeholder="Street address, city">
-    <div class="g2"><input name="r" type="number" min="0" step="1" placeholder="Monthly rent ($)"><input name="b" type="number" min="1" placeholder="Bedrooms"></div>
-    <div class="g2"><input name="t" type="date" title="Tour date"><input name="u" type="url" placeholder="Listing link (optional)"></div>
+    <form onsubmit="addApt(event)" style="margin-top:8px"><input name="n" placeholder="Name (e.g. Maple Court #204)" aria-label="Apartment name" required autocomplete="off">
+    <input name="ad" placeholder="Street address, city" aria-label="Street address and city" autocomplete="off">
+    <div class="g2"><input name="r" type="number" min="0" step="1" inputmode="numeric" placeholder="Monthly rent ($)" aria-label="Monthly rent in dollars"><input name="b" type="number" min="1" inputmode="numeric" placeholder="Bedrooms" aria-label="Bedrooms"></div>
+    <div class="g2"><input name="t" type="date" title="Tour date" aria-label="Tour date"><input name="u" type="url" placeholder="Listing link (optional)" aria-label="Listing link (optional)" autocomplete="off"></div>
     <button>Add apartment</button><div class="mu">The address is used to work out the distance to ${esc(S.g.campus_name)}.</div></form></details></div>` +
     (list.map(a => { const pp = perPerson(a), mine = mySub(a.id), n = S.subs.filter(s => s.apartment_id === a.id).length;
       return `<div class="card"><div class="row"><b>${esc(a.name)}</b><span class="chip ${a.status.replace(' ','')}">${esc(a.status)}</span></div>
       <div class="mu">${a.rent ? `${money(a.rent)}/mo · <b>${money(pp)}/person</b>` : 'Rent not set'}${a.distance_mi != null ? ` · ${Number(a.distance_mi).toFixed(1)} mi to campus` : ''}${a.tour_date ? ` · tour ${new Date(a.tour_date + 'T00:00').toLocaleDateString()}` : ''}</div>
-      ${a.address ? `<div class="mu">${esc(a.address)}</div>` : ''}${a.listing_url ? `<div class="mu"><a href="${esc(a.listing_url)}" target="_blank" rel="noopener">View listing</a></div>` : ''}
+      ${a.address ? `<div class="mu">${esc(a.address)}</div>` : ''}${safeUrl(a.listing_url) ? `<div class="mu"><a href="${esc(a.listing_url)}" target="_blank" rel="noopener">View listing</a></div>` : ''}
       <div class="mu" style="margin:4px 0">${mine ? `<span class="ok">You scored it</span> · ${n} of ${S.members.length} roommates scored` : 'You haven’t scored this yet'}</div>
       <div class="row wrap"><button class="sm" onclick="S.scoring='${a.id}';render();scrollTo(0,0)">${mine ? 'Edit my scores' : 'Score this tour'}</button>
-      <select style="width:auto;margin:0;padding:6px" onchange="setStatus('${a.id}',this.value)">${['to tour','finalist','rejected'].map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}${a.status === 'chosen' ? '<option selected>chosen</option>' : ''}</select>
+      <select style="width:auto;margin:0;padding:6px" aria-label="Status for ${esc(a.name)}" onchange="setStatus('${a.id}',this.value)">${['to tour','finalist','rejected'].map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}${a.status === 'chosen' ? '<option selected>chosen</option>' : ''}</select>
       <button class="link" onclick="delApt('${a.id}')">Delete</button></div></div>`; }).join('') || '<p class="mu">No apartments yet. Add the places you plan to tour.</p>'), 1);
 }
 function scoreV(){
@@ -282,9 +286,9 @@ function scoreV(){
   return shell(`<button class="sec sm" onclick="S.scoring=null;render()">&larr; Back</button>
     <div class="card" style="margin-top:10px"><h2>${esc(a.name)}</h2><div class="mu">Rate each factor from 1 (bad) to 5 (great). Your roommates can’t see your scores until they submit their own, and you can’t see theirs until you submit.</div>
     <form onsubmit="saveScores(event,'${a.id}')">${S.crit.map(c => `<div class="crit"><div class="row"><b style="font-size:14px">${esc(c.name)}</b>${myW(c.id).dealbreaker ? '<span class="chip">your deal-breaker</span>' : ''}</div>
-      <div class="seg">${[1,2,3,4,5].map(v => `<label><input type="radio" name="c_${c.id}" value="${v}" ${my(c.id) === v ? 'checked' : ''} required><span>${v}</span></label>`).join('')}</div></div>`).join('')}
-    <h3>Notes</h3><textarea name="notes" placeholder="What stood out? (e.g. thin walls, great closet)">${esc(mine ? mine.notes : '')}</textarea>
-    <h3>Photo (optional)</h3><input name="ph" type="file" accept="image/*">${mine && mine.photo_url ? `<img class="ph" src="${esc(mine.photo_url)}" alt="">` : ''}
+      <div class="seg" role="radiogroup" aria-label="${esc(c.name)} score, 1 to 5">${[1,2,3,4,5].map(v => `<label><input type="radio" name="c_${c.id}" value="${v}" ${my(c.id) === v ? 'checked' : ''} required><span>${v}</span></label>`).join('')}</div></div>`).join('')}
+    <h3>Notes</h3><textarea name="notes" aria-label="Notes" placeholder="What stood out? (e.g. thin walls, great closet)">${esc(mine ? mine.notes : '')}</textarea>
+    <h3>Photo (optional)</h3><input name="ph" type="file" accept="image/*" aria-label="Photo (optional)">${mine && mine.photo_url ? `<img class="ph" src="${esc(mine.photo_url)}" alt="">` : ''}
     <button id="sv">${mine ? 'Update my scores' : 'Submit scores'}</button></form></div>` +
     (mine ? `<h3>Roommates’ scorecards</h3>` + (others.map(s => `<div class="card"><b>${mname(s.member_id)}</b>
       <div class="mu">${S.crit.map(c => { const v = (S.scores.find(x => x.apartment_id === a.id && x.member_id === s.member_id && x.criterion_id === c.id) || {}).score; return `${esc(c.name)} <b>${v ?? '–'}</b>`; }).join(' · ')}</div>
@@ -314,7 +318,7 @@ function prioV(){
   return shell(`<div class="card tip"><b>Only you can see these.</b><div class="mu">Set how much each factor matters to you (0 = don’t care, 5 = very important). Mark up to 3 deal-breakers. If you rate a deal-breaker 2 or lower on a tour, that apartment gets flagged.</div></div>
     <div class="card"><form onsubmit="saveW(event)">${S.crit.map(c => { const w = myW(c.id); return `<div class="crit">
       <div class="row"><b style="font-size:14px">${esc(c.name)}</b><b id="v_${c.id}">${w.weight}</b></div>
-      <input type="range" min="0" max="5" name="w_${c.id}" value="${w.weight}" oninput="$('v_${c.id}').textContent=this.value">
+      <input type="range" min="0" max="5" name="w_${c.id}" aria-label="How much ${esc(c.name)} matters, 0 to 5" value="${w.weight}" oninput="$('v_${c.id}').textContent=this.value">
       <label class="chk"><input type="checkbox" name="d_${c.id}" ${w.dealbreaker ? 'checked' : ''} onchange="dbLimit(this)">Deal-breaker</label></div>`; }).join('')}
     <button>Save my priorities</button></form><div class="mu">${nDb} of 3 deal-breakers used</div></div>`, 1);
 }
@@ -322,13 +326,13 @@ function groupV(){
   return shell(`<div class="card"><h2>${esc(S.g.name)}</h2><div>Invite code: <b style="font-size:20px;letter-spacing:2px">${esc(S.g.invite_code)}</b></div>
     <div class="mu">Send this code to your roommates so they can join.</div><h3>Members</h3><div>${S.members.map(m => esc(m.display_name) + (m.id === S.me.id ? ' (you)' : '')).join(', ')}</div></div>
     <div class="card"><h2>Campus</h2><div class="mu">Distances are measured to: <b>${esc(S.g.campus_name)}</b></div>
-    <form onsubmit="setCampus(event)"><input name="c" placeholder="Campus name or address"><button class="sec">Update campus</button></form></div>
+    <form onsubmit="setCampus(event)"><input name="c" placeholder="Campus name or address" aria-label="Campus name or address" autocomplete="off"><button class="sec">Update campus</button></form></div>
     <div class="card"><h2>Factors everyone scores</h2>${S.crit.map(c => `<div class="row crit"><span>${esc(c.name)}</span><button class="link" onclick="delCrit('${c.id}')">Remove</button></div>`).join('')}
-    <form onsubmit="addCrit(event)" class="row" style="margin-top:8px"><input name="n" placeholder="Add a factor (e.g. Parking)" required><button class="sm">Add</button></form></div>
+    <form onsubmit="addCrit(event)" class="row" style="margin-top:8px"><input name="n" placeholder="Add a factor (e.g. Parking)" aria-label="New factor name" required autocomplete="off"><button class="sm">Add</button></form></div>
     <button class="sec" onclick="sb.auth.signOut()">Sign out</button>`, 1);
 }
 function render(){
-  if (!CONFIGURED) { app.innerHTML = shell('<div class="msg">Setup needed: open index.html and paste your Supabase URL and publishable key at the top of the script.</div>'); return; }
+  if (!CONFIGURED) { app.innerHTML = shell('<div class="msg" role="alert">Setup needed: open index.html and paste your Supabase URL and publishable key at the top of the script.</div>'); return; }
   app.className = S.user ? '' : 'landing';
   app.innerHTML = !S.user ? authV() : !S.g ? setupV() : S.scoring ? scoreV() : {apts:aptsV, rank:rankV, prio:prioV, group:groupV}[S.tab]();
   FX.initHero();
@@ -343,12 +347,16 @@ async function auth(e, mode){
   else if (mode === 'up' && !data.session) { S.msg = 'Account created. Check your email to confirm, then sign in.'; render(); }
 }
 const fv = (e, n) => new FormData(e.target).get(n);
-const createG = e => { e.preventDefault(); const g = fv(e,'g'), d = fv(e,'d'); go(() => db(sb.rpc('create_group', {gname:g, dname:d}))); };
-const joinG = e => { e.preventDefault(); const c = fv(e,'c'), d = fv(e,'d'); go(() => db(sb.rpc('join_group', {code:c, dname:d}))); };
-const addApt = e => { e.preventDefault(); const f = new FormData(e.target);
+// lock the form's submit button while saving, so a double tap can't save twice (render() restores it)
+const busy = (e, label) => { const b = e.target.querySelector('button:not([type=button])'); if (b) { b.disabled = true; b.textContent = label; } };
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null; // only allow normal web links
+const createG = e => { e.preventDefault(); busy(e, 'Creating…'); const g = fv(e,'g'), d = fv(e,'d'); go(() => db(sb.rpc('create_group', {gname:g, dname:d}))); };
+const joinG = e => { e.preventDefault(); busy(e, 'Joining…'); const c = fv(e,'c'), d = fv(e,'d'); go(() => db(sb.rpc('join_group', {code:c, dname:d}))); };
+const addApt = e => { e.preventDefault(); const f = new FormData(e.target); busy(e, 'Adding…');
   go(async () => {
     const ad = f.get('ad').trim(), row = {group_id:S.g.id, name:f.get('n'), address:ad || null, rent:f.get('r') ? +f.get('r') : null,
       bedrooms:f.get('b') ? +f.get('b') : null, tour_date:f.get('t') || null, listing_url:f.get('u') || null, added_by:S.me.id};
+    if (row.listing_url && !safeUrl(row.listing_url)) throw new Error('The listing link must start with http:// or https://');
     if (ad) { const p = await geocode(ad); // external data: OpenStreetMap Nominatim
       if (p) { row.lat = p.lat; row.lng = p.lng; if (S.g.campus_lat != null) row.distance_mi = +haversine(p.lat, p.lng, +S.g.campus_lat, +S.g.campus_lng).toFixed(2); } }
     await db(sb.from('apartments').insert(row));
@@ -365,7 +373,7 @@ const saveScores = (e, aid) => { e.preventDefault(); const f = new FormData(e.ta
     await db(sb.from('submissions').upsert(sub, {onConflict:'apartment_id,member_id'}));
   }); };
 function dbLimit(box){ if (box.checked && box.form.querySelectorAll('input[type=checkbox]:checked').length > 3) { box.checked = false; alert('You can pick up to 3 deal-breakers.'); } }
-const saveW = e => { e.preventDefault(); const f = new FormData(e.target);
+const saveW = e => { e.preventDefault(); const f = new FormData(e.target); busy(e, 'Saving…');
   go(() => db(sb.from('weights').upsert(S.crit.map(c => ({group_id:S.g.id, member_id:S.me.id, criterion_id:c.id, weight:+f.get('w_' + c.id), dealbreaker:f.get('d_' + c.id) === 'on'})), {onConflict:'member_id,criterion_id'}))); };
 const vote = aid => go(async () => { const v = S.votes.find(x => x.apartment_id === aid && x.member_id === S.me.id);
   await db(v ? sb.from('votes').delete().eq('id', v.id) : sb.from('votes').insert({group_id:S.g.id, apartment_id:aid, member_id:S.me.id})); });
@@ -377,12 +385,12 @@ const choose = aid => { const x = ranking().find(r => r.a.id === aid); if (!conf
       people:x.rows.map(r => ({name:(S.members.find(m => m.id === r.member_id) || {}).display_name, fit:Math.round(r.fit), dealbreakers:r.dealbreakers || []}))}}));
     S.tab = 'rank';
   }); };
-const setCampus = e => { e.preventDefault(); const c = fv(e,'c').trim(); if (!c) return;
+const setCampus = e => { e.preventDefault(); const c = fv(e,'c').trim(); if (!c) return; busy(e, 'Updating…');
   go(async () => { const p = await geocode(c); if (!p) throw new Error('Could not find that place. Try a fuller name or address.');
     await db(sb.from('groups').update({campus_name:c, campus_lat:p.lat, campus_lng:p.lng}).eq('id', S.g.id));
     for (const a of S.apts.filter(a => a.lat != null)) // refresh distances
       await db(sb.from('apartments').update({distance_mi:+haversine(+a.lat, +a.lng, p.lat, p.lng).toFixed(2)}).eq('id', a.id)); }); };
-const addCrit = e => { e.preventDefault(); const n = fv(e,'n'); go(() => db(sb.from('criteria').insert({group_id:S.g.id, name:n, sort:S.crit.length + 1}))); };
+const addCrit = e => { e.preventDefault(); const n = fv(e,'n'); busy(e, 'Adding…'); go(() => db(sb.from('criteria').insert({group_id:S.g.id, name:n, sort:S.crit.length + 1}))); };
 const delCrit = id => { if (confirm('Remove this factor? Scores for it will be deleted.')) go(() => db(sb.from('criteria').delete().eq('id', id))); };
 
 if (CONFIGURED) sb.auth.onAuthStateChange((_ev, s) => { S.user = s ? s.user : null; if (S.user) setTimeout(() => go(() => 0), 0); else { S.g = null; render(); } });
