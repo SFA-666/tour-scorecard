@@ -33,7 +33,7 @@ It then shows the group average and the lowest individual fit for each apartment
 
 ## Built with
 
-- **Front end:** a single HTML, CSS, and JavaScript page (`index.html`)
+- **Front end:** [Next.js](https://nextjs.org) (React)
 - **Database, sign-in, and photo storage:** [Supabase](https://supabase.com) (PostgreSQL with row-level security, so private weights and blind scores are protected by the database itself)
 - **Address lookup:** [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/)
 - **Hosting:** [Vercel](https://vercel.com)

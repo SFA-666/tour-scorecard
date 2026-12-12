@@ -4,7 +4,7 @@
 Roommates tour several apartments and need a fair way to decide. Each person privately sets what matters to them, everyone scores each tour on their phone, and the app ranks apartments by what is fairest for the whole group.
 
 ## Tech spec
-- Front end: one `index.html` file (HTML, CSS, JavaScript).
+- Front end: Next.js (React), deployed on Vercel.
 - Database and login: Supabase (email + password, no email confirmation). Row-level security keeps private weights and blind scores hidden.
 - Address lookup: OpenStreetMap Nominatim.
 - Hosting: Vercel, deployed from GitHub.
@@ -22,8 +22,10 @@ Roommates tour several apartments and need a fair way to decide. Each person pri
 - [x] "Made for MIS325" footer
 - [x] Deployed on Vercel
 - [x] Code on GitHub with commit history
+- [x] Accessibility fixes from the web-design-guidelines review
+- [x] Converted to Next.js; Supabase keys moved to environment variables
+- [x] Automatic job keeps the Supabase database awake until grading (12/22)
 
 ## Next
-- [ ] Review the UI with the web-design-guidelines skill and fix what it finds
 - [ ] Test the full flow with two accounts on a phone
 - [ ] Final check before submission

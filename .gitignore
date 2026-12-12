@@ -2,6 +2,11 @@
 .env
 .env.*
 
+# Next.js build output and packages
+node_modules/
+.next/
+next-env.d.ts
+
 # Local-only files
 .claude/
 *.mp4
