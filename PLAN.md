@@ -27,5 +27,5 @@ Roommates tour several apartments and need a fair way to decide. Each person pri
 - [x] Automatic job keeps the Supabase database awake until grading (12/22)
 
 ## Next
-- [ ] Test the full flow with two accounts on a phone
+- [x] Tested both demo accounts on the live site (fixed footer blocking the tab bar)
 - [ ] Final check before submission
